@@ -51,7 +51,11 @@ const loginAccountWideLimiter = rateLimit({
 });
 
 // POST /api/auth/login
-router.post("/login", validateLoginBody, loginAccountWideLimiter, loginPerAccountIpLimiter, async (req, res, next) => {
+// Orden importa: el de cuenta+IP va PRIMERO para que corte a una IP en su
+// propio tope de 10 antes de que esos intentos tiñan el contador laxo de
+// cuenta (50). Al revés, una sola IP podría agotar sola el presupuesto de
+// 50 del respaldo "distribuido" y de paso bloquear al dueño real.
+router.post("/login", validateLoginBody, loginPerAccountIpLimiter, loginAccountWideLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
 

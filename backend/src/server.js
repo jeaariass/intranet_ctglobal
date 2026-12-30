@@ -45,18 +45,19 @@ app.use(cors({
   credentials: true,
 }));
 
-// Límite de body propio para /api/auth (login/password, nunca necesita
-// más que unos bytes) antes del parser general de 10mb — si no, un POST
-// con un body enorme ya se parsea completo antes de que el rate limiter
-// de abajo siquiera entre a jugar.
-app.use("/api/auth", express.json({ limit: "10kb" }));
+// loginLimiter + límite de body propio para /api/auth, ANTES del parser
+// general de 10mb: si no, un POST con un body enorme ya se parsea
+// completo (costo de CPU/memoria) antes de que el rate limiter entre a
+// jugar. loginLimiter va aquí en vez de en el require("./routes/auth")
+// de abajo para que corra antes del parseo, no después.
+app.use("/api/auth", loginLimiter, express.json({ limit: "10kb" }), express.urlencoded({ extended: false, limit: "10kb" }));
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 // ── Rutas ─────────────────────────────────────────────────────
-app.use("/api/auth",          loginLimiter, require("./routes/auth"));
+app.use("/api/auth",          require("./routes/auth"));
 app.use("/api/users",         apiLimiter,   require("./routes/users"));
 app.use("/api/announcements", apiLimiter,   require("./routes/announcements"));
 app.use("/api/documents",     apiLimiter,   require("./routes/documents"));
