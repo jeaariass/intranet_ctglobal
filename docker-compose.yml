@@ -1,0 +1,49 @@
+name: intranet-ctglobal
+
+services:
+  backend:
+    image: ghcr.io/jeaariass/intranet-ctglobal-api:${TAG}
+    container_name: intranet-ctglobal-backend
+    labels:
+      panel.tipo: "proyecto"
+      panel.nombre: "Intranet CTGlobal"
+      panel.descripcion: "Intranet corporativa: gastos, equipos, documentos, wiki"
+      panel.url: "https://intranet-ctglobal.179-236-90-2.sslip.io"
+      panel.repo: "https://github.com/jeaariass/intranet_ctglobal"
+      panel.base: "intranet-ctglobal"
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      TZ: America/Bogota
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      FRONTEND_URL: https://intranet-ctglobal.179-236-90-2.sslip.io
+      TRAMITES_NOTIF_URL: ${TRAMITES_NOTIF_URL}
+      TRAMITES_SERVICE_TOKEN: ${TRAMITES_SERVICE_TOKEN}
+    volumes:
+      - uploads:/app/uploads
+    expose: ["8000"]
+    networks: [default, db_net]
+
+  frontend:
+    image: ghcr.io/jeaariass/intranet-ctglobal-web:${TAG}
+    container_name: intranet-ctglobal-frontend
+    labels:
+      panel.tipo: "proyecto"
+    restart: unless-stopped
+    mem_limit: 128m
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:8104:80"
+    networks: [default]
+
+networks:
+  default:
+    name: intranet-ctglobal_net
+  db_net:
+    external: true
+
+volumes:
+  uploads:
