@@ -3,8 +3,13 @@ const bcrypt  = require("bcryptjs");
 const jwt     = require("jsonwebtoken");
 const prisma  = require("../lib/prisma");
 
-const SECRET = process.env.JWT_SECRET;
-if (!SECRET) throw new Error("JWT_SECRET no está definido");
+// Secreto propio, distinto del JWT_SECRET de la intranet/trámites: estos
+// tokens los recibe cualquier cliente externo con una API key de proyecto
+// (geovisor), y su claim "rol" puede valer "EDITOR". Si compartiera secreto
+// con la intranet, ese token pasaría editorMiddleware en rutas internas
+// (escalación de privilegios cross-dominio).
+const SECRET = process.env.GEO_JWT_SECRET;
+if (!SECRET) throw new Error("GEO_JWT_SECRET no está definido");
 
 async function geoApiKeyMiddleware(req, res, next) {
   const apiKey  = req.headers["x-api-key"];
