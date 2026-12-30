@@ -27,12 +27,21 @@ function validateLoginBody(req, res, next) {
 const emailKey = (req) =>
   crypto.createHash("sha256").update(req.body.email.toLowerCase().trim()).digest("hex");
 
+// Un ISP suele asignar un /64 completo a un solo cliente IPv6: sin truncar,
+// esa persona (o un atacante) tiene miles de millones de direcciones para
+// rotar y esquivar el límite por IP. Se trunca a los primeros 4 grupos.
+function ipKey(ip) {
+  if (!ip) return "sin-ip";
+  if (ip.includes(":")) return ip.split(":").slice(0, 4).join(":");
+  return ip;
+}
+
 // Estricto, por cuenta+IP: frena fuerza bruta concentrada desde un mismo
 // origen. No cuenta logins exitosos, así que un usuario real tecleando
 // mal un par de veces no se traba a sí mismo.
 const loginPerAccountIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, max: 10,
-  keyGenerator: (req) => `${emailKey(req)}:${req.ip}`,
+  keyGenerator: (req) => `${emailKey(req)}:${ipKey(req.ip)}`,
   skipSuccessfulRequests: true,
   validate: false,
   message: { error: "Demasiados intentos. Espera 15 minutos." },

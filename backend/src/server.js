@@ -30,8 +30,16 @@ app.use((req, res, next) => {
 });
 
 // ── Rate limiting ─────────────────────────────────────────────
+// Un /64 de IPv6 suele ser de un solo cliente: sin truncar, da miles de
+// millones de direcciones para esquivar el límite por IP.
+function ipKey(ip) {
+  if (!ip) return "sin-ip";
+  if (ip.includes(":")) return ip.split(":").slice(0, 4).join(":");
+  return ip;
+}
 const loginLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, max: 20,
+  keyGenerator: (req) => ipKey(req.ip),
   message: { error: "Demasiados intentos. Espera 15 minutos." },
 });
 const apiLimiter = rateLimit({
