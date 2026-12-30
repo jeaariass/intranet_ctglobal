@@ -17,6 +17,7 @@ services:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD:?DB_PASSWORD es obligatorio}@${DB_HOST}:${DB_PORT}/${DB_NAME}
       TZ: America/Bogota
       NODE_ENV: production
+      TRUST_PROXY_HOPS: 2
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET es obligatorio}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       GEO_JWT_SECRET: ${GEO_JWT_SECRET:?GEO_JWT_SECRET es obligatorio}

@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const rateLimit = require("express-rate-limit");
 const prisma = require("../lib/prisma");
 const { authMiddleware } = require("../middleware/auth");
 
@@ -8,8 +9,19 @@ const SECRET  = process.env.JWT_SECRET;
 if (!SECRET) throw new Error("JWT_SECRET no está definido");
 const EXPIRES = process.env.JWT_EXPIRES_IN || "8h";
 
+// Límite por cuenta además del límite por IP (server.js): el de IP solo
+// sirve si TRUST_PROXY_HOPS está bien configurado para la topología real;
+// este no depende de la IP en absoluto, así que sigue protegiendo aunque
+// alguien falsifique X-Forwarded-For o entre por una IP compartida (NAT).
+const loginPerAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 10,
+  keyGenerator: (req) => (req.body?.email || "").toLowerCase().trim() || req.ip,
+  validate: false, // la key es un email, no una IP; no aplica la validación default
+  message: { error: "Demasiados intentos para esta cuenta. Espera 15 minutos." },
+});
+
 // POST /api/auth/login
-router.post("/login", async (req, res, next) => {
+router.post("/login", loginPerAccountLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password)
