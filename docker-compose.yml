@@ -10,7 +10,7 @@ services:
       panel.descripcion: "Intranet corporativa: gastos, equipos, documentos, wiki"
       panel.url: "https://intranet-ctglobal.179-236-90-2.sslip.io"
       panel.repo: "https://github.com/jeaariass/intranet_ctglobal"
-      panel.base: "intranet-ctglobal"
+      panel.base: "ctglobal_platform"
     restart: unless-stopped
     mem_limit: 512m
     environment:
@@ -21,10 +21,11 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       GEO_JWT_SECRET: ${GEO_JWT_SECRET:?GEO_JWT_SECRET es obligatorio}
       FRONTEND_URL: https://intranet-ctglobal.179-236-90-2.sslip.io
+      PUBLIC_URL: https://intranet-ctglobal.179-236-90-2.sslip.io
       TRAMITES_NOTIF_URL: ${TRAMITES_NOTIF_URL}
       TRAMITES_SERVICE_TOKEN: ${TRAMITES_SERVICE_TOKEN}
     volumes:
-      - uploads:/app/uploads
+      - intranet-ctglobal_uploads:/app/uploads
     expose: ["8000"]
     networks: [default, db_net]
 
@@ -47,4 +48,5 @@ networks:
     external: true
 
 volumes:
-  uploads:
+  intranet-ctglobal_uploads:
+    name: intranet-ctglobal_uploads

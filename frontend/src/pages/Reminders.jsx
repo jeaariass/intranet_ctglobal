@@ -11,6 +11,8 @@ import {
   AlertTriangle, CheckCircle2, Clock, Repeat, CalendarDays, User as UserIcon,
 } from "lucide-react";
 
+const TRAMITES_URL = import.meta.env.VITE_TRAMITES_URL || "https://tramites.ctglobal.com.co";
+
 const TIPOS = [
   { value: "PAGO",      label: "Pago",      icon: "💵" },
   { value: "ENTREGA",   label: "Entrega",   icon: "📦" },
@@ -210,9 +212,9 @@ export default function Reminders() {
             <strong>WhatsApp desconectado — los recordatorios no se están enviando.</strong>
             <div style={{ fontSize: "0.85rem", marginTop: "0.2rem" }}>
               Un administrador debe volver a vincular el número en{" "}
-              <a href="https://tramites.ctglobal.com.co/whatsapp" target="_blank" rel="noreferrer"
+              <a href={TRAMITES_URL + "/whatsapp"} target="_blank" rel="noreferrer"
                 style={{ fontWeight: 600 }}>
-                tramites.ctglobal.com.co/whatsapp
+                {TRAMITES_URL.replace(/^https?:\/\//, "")}/whatsapp
               </a>
               {waStatus.lastError ? ` — ${waStatus.lastError}` : ""}
             </div>

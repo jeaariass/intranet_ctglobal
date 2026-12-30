@@ -1,6 +1,10 @@
 FROM node:20.18-alpine AS builder
 WORKDIR /app
 
+# El motor de query de Prisma (binario nativo) necesita libssl; sin esto
+# falla en runtime con "Error loading shared library libssl.so.1.1".
+RUN apk add --no-cache openssl
+
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
@@ -9,7 +13,7 @@ RUN npx prisma generate
 COPY src ./src
 
 FROM node:20.18-alpine
-RUN apk add --no-cache tini
+RUN apk add --no-cache tini openssl
 
 WORKDIR /app
 ENV NODE_ENV=production
@@ -24,6 +28,7 @@ COPY --from=builder /app/prisma/schema.prisma ./prisma/schema.prisma
 COPY --from=builder /app/prisma/migrations ./prisma/migrations
 COPY --from=builder /app/prisma/run-migrations.js ./prisma/run-migrations.js
 COPY --from=builder /app/src ./src
+COPY scripts ./scripts
 COPY docker-entrypoint.sh ./
 
 RUN mkdir -p uploads \

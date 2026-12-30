@@ -136,10 +136,6 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="login-hint">
-            <strong>Demo:</strong> admin@ctglobal.com.co / Admin2024*
-          </div>
-
           <p style={{ fontSize:"0.73rem",color:"var(--text-light)",
             marginTop:"1.5rem",textAlign:"center",lineHeight:1.6 }}>
             ¿Problemas para ingresar? Contacta al área de TI<br />

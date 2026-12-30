@@ -96,7 +96,7 @@ export default function GeoProjects() {
         <div className="form-group">
           <label className="form-label">URL GeoServer</label>
           <input value={data.geoserverUrl} onChange={e => setter({...data, geoserverUrl:e.target.value})}
-            placeholder="http://200.7.107.14:8080/geoserver" />
+            placeholder="http://geoserver.ejemplo.com:8080/geoserver" />
         </div>
         <div className="form-group">
           <label className="form-label">Workspace GeoServer</label>

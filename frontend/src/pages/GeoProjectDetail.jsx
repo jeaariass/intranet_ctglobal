@@ -6,6 +6,8 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import PasswordInput from "../components/PasswordInput";
 
+const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || "https://intranet.ctglobal.com.co";
+
 export default function GeoProjectDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -316,14 +318,14 @@ export default function GeoProjectDetail() {
               <pre style={{ background:"#1e293b", color:"#e2e8f0", padding:"1.25rem",
                 borderRadius:8, fontSize:"0.82rem", overflowX:"auto", lineHeight:1.7 }}>
 {`<!-- 1. Incluir el SDK -->
-<script src="https://intranet.ctglobal.com.co/sdk/ctglobal-sdk.js"></script>
+<script src="${PUBLIC_URL}/sdk/ctglobal-sdk.js"></script>
 
 <script>
   // 2. Inicializar
   const ctg = new CTGlobalSDK({
     projectKey: '${project.codigo}',
     apiKey: '${project.api_key}',
-    apiUrl: 'https://intranet.ctglobal.com.co/api',
+    apiUrl: '${PUBLIC_URL}/api',
     loginTitle: '${project.nombre}',
   });
 

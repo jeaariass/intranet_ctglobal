@@ -286,7 +286,7 @@ async function enviarEventoRecordatorio(er, offset) {
     `<p>Te recordamos el evento <b>${ev.titulo}</b>.</p>` +
     `<p><b>Cuándo:</b> ${cuando} — ${fechaTxt}</p>` +
     (ev.descripcion ? `<p><b>Detalle:</b> ${ev.descripcion}</p>` : "") +
-    `<p style="color:#64748b;font-size:12px">Calendario CTGlobal · intranet.ctglobal.com.co/calendario</p>`;
+    `<p style="color:#64748b;font-size:12px">Calendario CTGlobal · ${(process.env.FRONTEND_URL || "https://intranet.ctglobal.com.co").replace(/^https?:\/\//, "")}/calendario</p>`;
   const subject = `Recordatorio: ${ev.titulo} (${cuando})`;
 
   let ok = 0, fail = 0;
