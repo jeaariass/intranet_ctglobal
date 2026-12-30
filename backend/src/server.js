@@ -45,6 +45,12 @@ app.use(cors({
   credentials: true,
 }));
 
+// Límite de body propio para /api/auth (login/password, nunca necesita
+// más que unos bytes) antes del parser general de 10mb — si no, un POST
+// con un body enorme ya se parsea completo antes de que el rate limiter
+// de abajo siquiera entre a jugar.
+app.use("/api/auth", express.json({ limit: "10kb" }));
+
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));

@@ -1,6 +1,7 @@
-const router = require("express").Router();
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
+const router  = require("express").Router();
+const bcrypt  = require("bcryptjs");
+const jwt     = require("jsonwebtoken");
+const crypto  = require("crypto");
 const rateLimit = require("express-rate-limit");
 const prisma = require("../lib/prisma");
 const { authMiddleware } = require("../middleware/auth");
@@ -9,23 +10,50 @@ const SECRET  = process.env.JWT_SECRET;
 if (!SECRET) throw new Error("JWT_SECRET no está definido");
 const EXPIRES = process.env.JWT_EXPIRES_IN || "8h";
 
-// Límite por cuenta además del límite por IP (server.js): el de IP solo
-// sirve si TRUST_PROXY_HOPS está bien configurado para la topología real;
-// este no depende de la IP en absoluto, así que sigue protegiendo aunque
-// alguien falsifique X-Forwarded-For o entre por una IP compartida (NAT).
-const loginPerAccountLimiter = rateLimit({
+// Rechaza antes de tocar los limiters de abajo: un email no-string o
+// gigante no debe convertirse en la key de un rate limiter (costo de
+// memoria/CPU no acotado) ni llegar a bcrypt.compare.
+function validateLoginBody(req, res, next) {
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || email.length === 0 || email.length > 254 ||
+      typeof password !== "string" || password.length === 0 || password.length > 256) {
+    return res.status(400).json({ error: "Email y contraseña requeridos" });
+  }
+  next();
+}
+
+// Email ya validado (tamaño acotado) -> key de tamaño fijo, no el string
+// crudo del cliente.
+const emailKey = (req) =>
+  crypto.createHash("sha256").update(req.body.email.toLowerCase().trim()).digest("hex");
+
+// Estricto, por cuenta+IP: frena fuerza bruta concentrada desde un mismo
+// origen. No cuenta logins exitosos, así que un usuario real tecleando
+// mal un par de veces no se traba a sí mismo.
+const loginPerAccountIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, max: 10,
-  keyGenerator: (req) => (req.body?.email || "").toLowerCase().trim() || req.ip,
-  validate: false, // la key es un email, no una IP; no aplica la validación default
-  message: { error: "Demasiados intentos para esta cuenta. Espera 15 minutos." },
+  keyGenerator: (req) => `${emailKey(req)}:${req.ip}`,
+  skipSuccessfulRequests: true,
+  validate: false,
+  message: { error: "Demasiados intentos. Espera 15 minutos." },
+});
+
+// Laxo, solo por cuenta (sin IP): frena fuerza bruta distribuida (muchas
+// IPs contra una sola cuenta) sin poder usarse para bloquear al dueño
+// real — el umbral es alto a propósito, es un respaldo, no el filtro
+// principal.
+const loginAccountWideLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 50,
+  keyGenerator: emailKey,
+  skipSuccessfulRequests: true,
+  validate: false,
+  message: { error: "Demasiados intentos para esta cuenta. Intenta más tarde." },
 });
 
 // POST /api/auth/login
-router.post("/login", loginPerAccountLimiter, async (req, res, next) => {
+router.post("/login", validateLoginBody, loginAccountWideLimiter, loginPerAccountIpLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password)
-      return res.status(400).json({ error: "Email y contraseña requeridos" });
 
     const user = await prisma.user.findFirst({
       where: { email: email.toLowerCase(), activo: true },
