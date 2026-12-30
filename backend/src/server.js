@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 const rateLimit = require("express-rate-limit");
+const { ipKey } = require("./lib/ipKey");
 const prisma = require("./lib/prisma");
 const { startScheduler } = require("./lib/reminderScheduler");
 const { startGastosScheduler } = require("./lib/gastosScheduler");
@@ -30,13 +31,8 @@ app.use((req, res, next) => {
 });
 
 // ── Rate limiting ─────────────────────────────────────────────
-// Un /64 de IPv6 suele ser de un solo cliente: sin truncar, da miles de
-// millones de direcciones para esquivar el límite por IP.
-function ipKey(ip) {
-  if (!ip) return "sin-ip";
-  if (ip.includes(":")) return ip.split(":").slice(0, 4).join(":");
-  return ip;
-}
+// ipKey agrupa IPv6 por /64 (ver lib/ipKey.js) para que no se pueda
+// esquivar el límite por IP rotando dentro del mismo /64.
 const loginLimiter = rateLimit({
   windowMs: 1 * 60 * 1000, max: 20,
   keyGenerator: (req) => ipKey(req.ip),
