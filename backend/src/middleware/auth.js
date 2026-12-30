@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 
-const SECRET = process.env.JWT_SECRET || "secret_dev";
+const SECRET = process.env.JWT_SECRET;
+if (!SECRET) throw new Error("JWT_SECRET no está definido");
 
 function authMiddleware(req, res, next) {
   const token = req.headers["authorization"]?.split(" ")[1];

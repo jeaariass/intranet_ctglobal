@@ -4,7 +4,8 @@ const jwt = require("jsonwebtoken");
 const prisma = require("../lib/prisma");
 const { authMiddleware } = require("../middleware/auth");
 
-const SECRET  = process.env.JWT_SECRET    || "secret_dev";
+const SECRET  = process.env.JWT_SECRET;
+if (!SECRET) throw new Error("JWT_SECRET no está definido");
 const EXPIRES = process.env.JWT_EXPIRES_IN || "8h";
 
 // POST /api/auth/login

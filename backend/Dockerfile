@@ -18,7 +18,11 @@ ENV PORT=8000
 COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/node_modules ./node_modules
 RUN npm prune --omit=dev
-COPY --from=builder /app/prisma ./prisma
+# No se copian seed.js/seed2.js: tienen contraseñas de ejemplo en texto plano
+# y no los necesita el runtime (solo generan datos de desarrollo a mano).
+COPY --from=builder /app/prisma/schema.prisma ./prisma/schema.prisma
+COPY --from=builder /app/prisma/migrations ./prisma/migrations
+COPY --from=builder /app/prisma/run-migrations.js ./prisma/run-migrations.js
 COPY --from=builder /app/src ./src
 COPY docker-entrypoint.sh ./
 

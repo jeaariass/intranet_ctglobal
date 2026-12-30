@@ -3,7 +3,8 @@ const bcrypt  = require("bcryptjs");
 const jwt     = require("jsonwebtoken");
 const prisma  = require("../lib/prisma");
 
-const SECRET = process.env.JWT_SECRET || "secret_dev";
+const SECRET = process.env.JWT_SECRET;
+if (!SECRET) throw new Error("JWT_SECRET no está definido");
 
 async function geoApiKeyMiddleware(req, res, next) {
   const apiKey  = req.headers["x-api-key"];

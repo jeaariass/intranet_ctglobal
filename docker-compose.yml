@@ -14,10 +14,10 @@ services:
     restart: unless-stopped
     mem_limit: 512m
     environment:
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD:?DB_PASSWORD es obligatorio}@${DB_HOST}:${DB_PORT}/${DB_NAME}
       TZ: America/Bogota
       NODE_ENV: production
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET es obligatorio}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       FRONTEND_URL: https://intranet-ctglobal.179-236-90-2.sslip.io
       TRAMITES_NOTIF_URL: ${TRAMITES_NOTIF_URL}
