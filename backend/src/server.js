@@ -10,6 +10,13 @@ const { startGastosScheduler } = require("./lib/gastosScheduler");
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// Dos saltos de proxy delante del backend: el nginx del host (TLS) y el
+// nginx del contenedor "frontend" (reenvía /api y /uploads). Sin esto,
+// express-rate-limit (más abajo) usa req.ip crudo y todas las requests
+// comparten la misma IP aparente (la del contenedor nginx) -> el límite
+// por IP se vuelve global en vez de por cliente real.
+app.set("trust proxy", 2);
+
 // ── Seguridad: headers ────────────────────────────────────────
 // X-Frame-Options DENY solo para rutas API, NO para /uploads
 // (los PDFs de facturas necesitan poder mostrarse en iframe)
